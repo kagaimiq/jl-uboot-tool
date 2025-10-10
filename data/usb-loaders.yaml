@@ -107,6 +107,15 @@ bd29:
     info:
         protocol-version: v2
 
+bd47:
+    file: loaderblobs/usb/bd47loader.bin
+    address: 0x3f31000
+    encryption: MengLi
+    block-size: 512
+
+    info:
+        protocol-version: v2
+
 # -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- #
 # BRxx
 
