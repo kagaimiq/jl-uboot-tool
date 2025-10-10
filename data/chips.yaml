@@ -196,6 +196,16 @@ bd29:
         quirks:
             memory-rw-mengli-crypt: yes
 
+bd47:
+    name:
+        - AW31N
+    arch: q32s
+
+    uboot1.00:
+        protocol-version: v2
+        quirks:
+            memory-rw-mengli-crypt: yes
+
 # -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- #
 
 br17:
