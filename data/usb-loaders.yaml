@@ -206,3 +206,12 @@ wl82:
 
     info:
         protocol-version: v2
+
+br35:
+    file: loaderblobs/usb/br35loader.bin
+    address: 0x102600
+    encryption: MengLi
+    block-size: 512
+
+    info:
+        protocol-version: v2

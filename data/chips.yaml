@@ -446,3 +446,13 @@ wl82:
         protocol-version: v2
         quirks:
             memory-rw-mengli-crypt: yes
+
+br35:
+    name:
+        - AC707N
+    arch: pi32v2
+
+    uboot1.00:
+        protocol-version: v2
+        quirks:
+            memory-rw-mengli-crypt: yes
