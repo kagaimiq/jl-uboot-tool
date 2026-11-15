@@ -188,6 +188,16 @@ br34:
     info:
         protocol-version: v2
 
+br36:
+    file: loaderblobs/usb/br36loader.bin
+    address: 0x20000
+    encryption: MengLi
+    block-size: 512
+
+    info:
+        protocol-version: v2
+
+
 # -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- #
 # WLxx
 

@@ -79,7 +79,7 @@ Chip series it's currently aware of are listed below:
 | BR28   | AC701N                | seems to work |                    |
 | BR30   | (AC/AD/JL)697N/AC897N | seems to work |                    |
 | BR34   | AC638N/AD698N         | seems to work |                    |
-| BR36   | (AC/JL)700N           | n/a           | no loaders for it yet |
+| BR36   | (AC/JL)700N           | Working       |                    |
 | WL80   | AC790N                | unknown       |                    |
 | WL82   | AC791N                | unknown       |                    |
 
