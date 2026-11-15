@@ -261,6 +261,66 @@ class DasShell(cmd.Cmd):
         finally:
             tq.close()
 
+    def flash_read_bytes(self, address, length):
+        # read a range of flash into memory, chunked by the USB buffer size
+        out = bytearray()
+        while length > 0:
+            data = self.dev.flash_read(address, min(length, self.flash_io_max))
+            if data == b'': break
+            out += data
+            address += len(data)
+            length -= len(data)
+        return bytes(out)
+
+    def flash_write_diff(self, address, data):
+        # write `data` to `address`, but only touch the 4k pages that actually
+        # differ from what's currently in flash: read the covered pages, compare,
+        # then erase & rewrite just the changed ones.
+        length = len(data)
+        saddr = address & ~0xFFF
+        eaddr = (address + length + 0xFFF) & ~0xFFF
+
+        # desired image of the aligned range; bytes outside [address, address+length)
+        # are padding that an erase would leave as 0xFF (matching plain write behaviour)
+        prefix = address - saddr
+        suffix = eaddr - (address + length)
+        desired = b'\xFF' * prefix + data + b'\xFF' * suffix
+
+        # phase 1: compare page-by-page, collect the offsets that differ
+        changed = []
+        tq = tqdm(desc='Comparing', total=(eaddr-saddr), unit='B', unit_scale=True, unit_divisor=1024)
+        try:
+            off = 0
+            while off < len(desired):
+                cur = self.flash_read_bytes(saddr + off, 0x1000)
+                if cur != desired[off:off+0x1000]:
+                    changed.append(off)
+                off += 0x1000
+                tq.update(0x1000)
+        finally:
+            tq.close()
+
+        if not changed:
+            print("Flash already matches; nothing to write.")
+            return
+
+        # phase 2: erase & write only the changed pages
+        tq = tqdm(desc='Writing', total=len(changed)*0x1000, unit='B', unit_scale=True, unit_divisor=1024)
+        try:
+            for off in changed:
+                page = saddr + off
+                self.dev.flash_erase_sector(page)
+
+                want = desired[off:off+0x1000]
+                p = 0
+                while p < len(want):
+                    chunk = want[p:p+self.flash_io_max]
+                    self.dev.flash_write(page + p, chunk)
+                    p += len(chunk)
+                    tq.update(len(chunk))
+        finally:
+            tq.close()
+
     #-------------------------------------
 
     def do_read(self, args):
@@ -325,12 +385,9 @@ class DasShell(cmd.Cmd):
             return
 
         with fil:
-            fil.seek(0, 2)
-            length = fil.tell()
-            fil.seek(0)
+            data = fil.read()
 
-            self.flash_erase(address, length)
-            self.flash_write_file(address, length, fil)
+        self.flash_write_diff(address, data)
 
     #-------------------------------------
 
