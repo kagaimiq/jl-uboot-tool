@@ -79,7 +79,9 @@ sh54:
 uc03:
     # TODO: use the original format (the sydfs with files 'version' and 'uboot')
     file: loaderblobs/usb/uc03loader.bin
-    address: 0x0
+    # Link address of the loader code (matches the AD16N SDK's "isd_download -boot 0x101600");
+    # 0x0 is mask ROM on this chip.
+    address: 0x101600
     encryption: MengLi
     block-size: 512
 
